@@ -87,7 +87,9 @@ if($('#duo')){
   const params=new URLSearchParams(location.search);
   const result=$('#compare-results');
   const stats={hp:'Vida',atk:'Ataque',arm:'Armadura',speed:'Velocidad',range:'Alcance',vapor:'Vapor',atk_cd:'Tiempo entre ataques (s)'};
-  fetch('roster.json').then(r=>r.json()).then(({heroes})=>{
+  const statsSource=location.hostname==='brassline.asteby.com'?'/api/conductors':'roster.json';
+  fetch(statsSource).then(r=>{if(!r.ok)throw Error();return r.json()}).catch(()=>fetch('roster.json').then(r=>r.json())).then(({heroes})=>{
+    for(const hero of heroes)hero.portrait='art/portrait-'+hero.id+'.jpg';
     const roster=new Map(heroes.map(h=>[h.id,h]));
     const left=roster.has(params.get('izq'))?params.get('izq'):'bram';
     boxes[0].value=left;
@@ -127,4 +129,14 @@ if($('#position')){
   $('#after').onclick=()=>paginate(1);
   addEventListener('resize',()=>paginate(0));
   paginate(0);
+}
+const picks=$('[data-picks]');
+if(picks && location.hostname==='brassline.asteby.com'){
+  fetch('/brassline/stats',{cache:'no-store'}).then(r=>r.json()).then(data=>{
+    if(!Number.isInteger(data.matches))return;
+    const n=data.picks[picks.dataset.picks]||0;
+    picks.textContent=data.matches?
+      'Selecciones al inicio de partida · '+n+' en '+data.matches+' partidas registradas en las salas oficiales.':
+      'Las selecciones de este Conductor aparecerán cuando empiece la primera partida en las nuevas salas.';
+  }).catch(()=>{});
 }
