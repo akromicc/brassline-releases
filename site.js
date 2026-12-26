@@ -69,7 +69,7 @@ if(live){
   const update=async()=>{
     if(document.hidden)return;
     try{
-      const response=await fetch('https://get.asteby.com/brassline/status',{cache:'no-store',credentials:'omit',signal:AbortSignal.timeout(8000)});
+      const response=await fetch((location.hostname==='brassline.asteby.com'?location.origin:'https://get.asteby.com')+'/brassline/status',{cache:'no-store',credentials:'omit',signal:AbortSignal.timeout(8000)});
       if(!response.ok)throw Error();
       const s=await response.json();
       if(typeof s.online!=='boolean')throw Error();
@@ -82,4 +82,50 @@ if(live){
   };
   update();
   setInterval(update,60000);
+}
+if($('#duo')){
+  const boxes=[...document.querySelectorAll('#duo select')];
+  const params=new URLSearchParams(location.search);
+  const result=$('#compare-results');
+  const stats={hp:'Vida',atk:'Ataque',arm:'Armadura',speed:'Velocidad',range:'Alcance',vapor:'Vapor',atk_cd:'Tiempo entre ataques (s)'};
+  fetch('roster.json').then(r=>r.json()).then(({heroes})=>{
+    const roster=new Map(heroes.map(h=>[h.id,h]));
+    const left=roster.has(params.get('izq'))?params.get('izq'):'bram';
+    boxes[0].value=left;
+    boxes[1].value=roster.has(params.get('der'))?params.get('der'):(left==='tala'?'bram':'tala');
+    const render=()=>{
+      const [a,b]=boxes.map(select=>{
+        const h=roster.get(select.value), link=select.parentNode.nextElementSibling;
+        link.href=h.id+'.html';
+        link.querySelector('img').src=h.portrait;
+        link.querySelector('span').textContent=h.role+' ↗';
+        return h;
+      });
+      result.innerHTML=Object.entries(stats).map(([stat,name])=>{
+        const max=Math.max(...heroes.map(h=>h.stats[stat]));
+        const bar=h=>'<i style="width:'+100*h.stats[stat]/max+'%"></i>';
+        return '<div><strong>'+a.stats[stat]+'</strong><span>'+name+'</span><strong>'+b.stats[stat]+'</strong></div><div class="meter"><div>'+bar(a)+'</div><div>'+bar(b)+'</div></div>';
+      }).join('');
+      if(a.id===b.id)result.prepend('Has elegido al mismo Conductor en ambos lados.');
+    };
+    boxes.forEach(select=>select.onchange=()=>{
+      history.replaceState(null,'','?izq='+boxes[0].value+'&der='+boxes[1].value);
+      render();
+    });
+    render();
+  }).catch(()=>{result.textContent='No se pudieron cargar los atributos.'});
+}
+if($('#position')){
+  const roster=[...document.querySelectorAll('.roster a')];
+  let start=0;
+  function paginate(dir){
+    const size=innerWidth<=760?4:innerWidth<=1100?4:6;
+    start=(Math.floor(start/size)*size+size*dir+roster.length)%roster.length;
+    roster.forEach((a,i)=>a.hidden=i<start||i>=start+size);
+    $('#position').textContent=(start+1)+'–'+(start+size)+' de '+roster.length;
+  }
+  $('#before').onclick=()=>paginate(-1);
+  $('#after').onclick=()=>paginate(1);
+  addEventListener('resize',()=>paginate(0));
+  paginate(0);
 }
