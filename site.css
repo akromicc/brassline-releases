@@ -67,7 +67,7 @@ nav a[aria-current]:after{content:'';position:absolute;bottom:0;width:100%;heigh
 .roster img{transition:transform .3s;aspect-ratio:1}
 .roster a:hover img{transform:translateY(-5px) scale(1.07)}
 small{font-size:14px;color:var(--steel)}
-.strip{padding:40px;gap:25px;margin-top:50px;background:linear-gradient(90deg,#0d1929,#10182466),url(art/concepto.jpg) center 33%/cover;border:1px solid #66513b}
+.strip{padding:40px;gap:25px;margin-top:50px;background:linear-gradient(90deg,#0d1929,#10182466),url(art/ballesta.jpg) center 33%/cover;border:1px solid #66513b}
 .strip strong{font-size:33px}
 .strip b{margin-left:auto;font-size:26px}
 .intro{padding:64px 0 23px}

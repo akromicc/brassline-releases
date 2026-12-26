@@ -8,7 +8,6 @@ if ($('#hero')) {
     ['falla','bram','Bram','Caldera Viviente'],
     ['estrella','oda','Oda','Ingeniera de Centinelas'],
     ['ballesta','tala','Tala','Ballesta de Resorte'],
-    ['concepto','version','Galería','Arte conceptual']
   ];
   const dots = [...document.querySelectorAll('#slides button')];
   const dialog = $('dialog'), video = $('video');
@@ -74,7 +73,7 @@ if(live){
       const s=await response.json();
       if(typeof s.online!=='boolean')throw Error();
       live.dataset.state=s.online?'on':'off';
-      live.textContent=s.online?'Servidor en línea · '+s.players_count+' / '+s.max_players+' jugadores'+(s.match_in_progress?' · En partida':''):'Servidor fuera de línea';
+      live.textContent=s.online?'Servidor en línea · '+s.players_count+' jugadores · '+(s.rooms_count??(s.players_count?1:0))+' salas activas':'Servidor fuera de línea';
     }catch{
       live.dataset.state='unknown';
       live.textContent='Estado del servidor no disponible';
