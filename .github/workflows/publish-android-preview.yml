@@ -1,0 +1,34 @@
+name: Publish verified Android preview
+on:
+  push:
+    branches: [publish/android-0.9.1-mobile.2]
+    paths: [android-preview.parts]
+permissions:
+  contents: write
+concurrency: android-preview-90102
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check and publish the pre-signed APK
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tag=v0.9.1-mobile.2
+          apk=Brassline-0.9.1-mobile.2.apk
+          repo="$GITHUB_REPOSITORY"
+          digest=d5a9db44911e60223f54e06e82574bbeb9564b9c2415c77a3cb40ab90a8ad2fd
+          gh api "repos/$repo/contents/android-preview.parts?ref=$GITHUB_SHA" -H 'Accept: application/vnd.github.raw+json' > parts
+          test "$(wc -l <parts)" -le 256
+          while read -r part; do
+            [[ "$part" =~ ^[0-9a-f]{40}$ ]] || exit 1
+            gh api "repos/$repo/git/blobs/$part" -H 'Accept: application/vnd.github.raw+json' >> "$apk"
+          done < parts
+          echo "$digest  $apk" > "$apk.sha256"
+          sha256sum -c "$apk.sha256"
+          gh release create "$tag" "$apk" "$apk.sha256" --repo "$repo" --target c18c24f5dffb7929a51f5b8a5cf3a4fe12fbe2c1 \
+            --prerelease --latest=false --title "Brassline Android · $tag (ARM64)" \
+            --notes "Versión de prueba para Android ARM64. Incluye 24 Conductores, cinco modos, controles multitáctiles, modo zurdo y perfiles gráficos. El progreso se guarda en el dispositivo. Pendiente de validación en teléfonos físicos. SHA-256: $digest"
