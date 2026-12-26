@@ -73,7 +73,9 @@ if(live){
       const s=await response.json();
       if(typeof s.online!=='boolean')throw Error();
       live.dataset.state=s.online?'on':'off';
-      live.textContent=s.online?'Servidor en línea · '+s.players_count+' jugadores · '+(s.rooms_count??(s.players_count?1:0))+' salas activas':'Servidor fuera de línea';
+      const rooms=s.rooms_count??(s.players_count?1:0);
+      const players=s.players_count===1?'1 jugador':s.players_count+' jugadores';
+      live.textContent=s.online?'Servidor en línea · '+players+' · '+(rooms===1?'1 sala activa':rooms+' salas activas'):'Servidor fuera de línea';
     }catch{
       live.dataset.state='unknown';
       live.textContent='Estado del servidor no disponible';
@@ -136,7 +138,7 @@ if(picks && location.hostname==='brassline.asteby.com'){
     if(!Number.isInteger(data.matches))return;
     const n=data.picks[picks.dataset.picks]||0;
     picks.textContent=data.matches?
-      'Selecciones al inicio de partida · '+n+' en '+data.matches+' partidas registradas en las salas oficiales.':
+      'Selecciones al inicio de partida · '+n+' en '+(data.matches===1?'1 partida registrada':data.matches+' partidas registradas')+' en las salas oficiales.':
       'Las selecciones de este Conductor aparecerán cuando empiece la primera partida en las nuevas salas.';
   }).catch(()=>{});
 }
