@@ -43,6 +43,8 @@ nav a[aria-current]:after{content:'';position:absolute;bottom:0;width:100%;heigh
 .subtitle:after,.subtitle:before{content:"";height:1px;background:#eeb66e;width:3.7vw;max-width:62px}
 .pitch p{font-size:clamp(17px,1.3vw,22px);max-width:25em;color:#edeeea;margin:26px 0 31px;text-wrap:pretty;text-shadow:0 2px 5px #010608}
 .actions{gap:28px;flex-wrap:wrap}
+.pitch .quick-links{margin-top:16px;gap:6px 22px;color:#ffcf8d;font-size:15px}
+.quick-links a:hover{color:var(--paper);text-decoration:underline}
 #play{font-size:17px;gap:12px;letter-spacing:.08em}
 #play b{display:grid;place-items:center;padding-left:3px;font:15px sans-serif;border:1px solid var(--gold);color:var(--gold);width:43px;height:43px;border-radius:50%;background:#080f1a80}
 .controls{position:absolute;bottom:24px;left:0;right:0;gap:8px;font-size:15px;letter-spacing:.14em}

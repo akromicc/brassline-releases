@@ -133,7 +133,9 @@
       <div class="pf-bar"><div>
         <small>${fileName ? 'Copia local' : 'Nube · Solo lectura'}</small>
         <h2>${html(save.alias || 'Conductor')}</h2>
-      </div><button class="pf-alt" id="pf-close">Cerrar perfil</button></div>
+      </div>
+      ${fileName ? '' : `<a class="chip" href="jugador.html?alias=${encodeURIComponent(save.alias)}">Ver mi perfil público ↗</a>`}
+      <button class="pf-alt" id="pf-close">Cerrar perfil</button></div>
       <dl class="pf-stats">
         <div><dt>Partidas</dt><dd>${fmt(matches)}</dd></div>
         <div><dt>Victorias</dt><dd>${fmt(save.wins)}</dd></div>
