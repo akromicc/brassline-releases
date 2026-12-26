@@ -17,7 +17,7 @@
     if (location.protocol !== 'https:' || !root.dataset.api) return null;
     try {
       const url = new URL(root.dataset.api);
-      if (url.protocol === 'https:' && !url.username && !url.password) return url.origin;
+      if (url.protocol === 'https:' && !url.username && !url.password) return url.origin + (url.pathname === '/brassline' ? '/brassline' : '');
     } catch { /* Invalid configuration keeps cloud access disabled. */ }
     return null;
   }
