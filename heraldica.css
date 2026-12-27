@@ -1,0 +1,40 @@
+.heraldry details{padding:0;border-bottom:1px solid #3c454c}
+.heraldry summary{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1rem .25rem;color:var(--gold);font:700 1.32rem var(--title)}
+.heraldry summary::-webkit-details-marker{display:none}
+.heraldry summary:after{content:'+';font:400 1.5rem/1 'DM Sans',sans-serif}
+.heraldry [open] summary:after{content:'−'}
+.heraldry summary:hover{color:var(--paper)}
+.heraldry .stories{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;padding-bottom:1rem}
+.heraldry .story{display:grid;grid-template-columns:clamp(6rem,9vw,9rem) minmax(0,1fr);gap:1rem;align-items:center;padding:1rem;background:linear-gradient(140deg,#182631,#101921);border-top:1px solid #63533f}
+.heraldry .story strong{display:block;font:700 1.4rem/1.15 var(--title);color:var(--paper)}
+.heraldry .story a{display:inline-block;color:var(--gold);font-size:.94rem;padding:.35rem 0}
+.heraldry .story a:hover{text-decoration:underline}
+:is(#heraldica,#player,#pf-honors) .story p{margin:.55rem 0;line-height:1.58;font-size:1rem;color:#d0d6d8}
+.heraldry .story i{display:block;width:100%;aspect-ratio:1;background-repeat:no-repeat;filter:drop-shadow(0 4px 4px #05070aa3)}
+.heraldry [data-kind=banner] i{background-image:url(banners.webp);background-size:500% 100%;aspect-ratio:2/3}
+.heraldry [data-kind=frame] i{background-image:url(atelier.webp);background-size:200% 200%}
+.heraldry [data-kind=pet] i{background-image:url(pets.webp);background-size:300% 100%}
+.heraldry .story[data-kind=pet]{grid-column:1/-1;scroll-margin-top:1.5rem;align-items:start;grid-template-columns:clamp(8rem,20vw,15rem) minmax(0,46rem);justify-content:center;padding:clamp(1rem,3vw,2rem)}
+.heraldry .story[data-kind=pet]:target{border-color:var(--gold);box-shadow:inset 2px 0 var(--gold)}
+.heraldry .story[data-kind=pet] strong{font-size:1.65rem}
+.heraldry .story[data-kind=pet] a{display:block;width:fit-content;border:0;margin:0;background:transparent;padding:.6rem 0}
+:is(#heraldica,#player,#pf-honors) .story[data-kind=pet] p{line-height:1.7;margin:1rem 0;font-size:1.07rem}
+:is(#heraldica,#player,#pf-honors) .story[data-kind=pet] p:first-of-type{color:#ffd593;border-left:1px solid #edac65;padding-left:1rem}
+.heraldry [data-kind=track] i{position:relative;background-image:url(standards.webp);background-size:500% 100%;aspect-ratio:192/460;width:60%;margin:auto}
+.heraldry [data-kind=track] b{position:absolute;left:13.5%;top:29%;width:73%;aspect-ratio:1}
+.heraldry [data-kind=medal] i,.heraldry [data-kind=track] b{background-image:url(medals.webp);background-size:400% 400%}
+.heraldry .story small{display:block;margin-top:.42rem;color:var(--gold)}
+.heraldry .earned small{color:#7ee4cd}
+.heraldry .in-use{border-color:#e5b567}
+.heraldry .in-use strong:after{content:'En uso';display:inline-block;font:400 .85rem 'DM Sans',sans-serif;color:#ffcb90;margin-left:1rem}
+#heraldica,.clues [id]{scroll-margin-top:4.5rem}
+.clues [id]:target{border-left:2px solid var(--gold);padding-left:1rem}
+@media(max-width:1020px){
+  .heraldry .stories{grid-template-columns:1fr}
+  .heraldry .story{grid-template-columns:clamp(6rem,20vw,9rem) minmax(0,1fr)}
+}
+@media(max-width:520px){
+  .heraldry .story,.heraldry .story[data-kind=pet]{grid-template-columns:1fr;gap:.75rem}
+  .heraldry .story i{max-width:9rem;margin:auto}
+  .heraldry [data-kind=track] i{max-width:5rem}
+}

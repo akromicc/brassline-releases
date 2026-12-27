@@ -1,0 +1,132 @@
+/* Sprite sheets are shared with the game, including the tall 192 × 460 banners. */
+.honor-sprite {
+  display:block; flex:none; aspect-ratio:1; background-repeat:no-repeat;
+  filter:drop-shadow(0 4px 4px #04060b75);
+}
+.honor-sprite.ranks { background-image:url(ranks.webp); background-size:300% 300%; }
+.honor-sprite.frames { background-image:url(frames.webp); background-size:300% 300%; }
+.honor-sprite.medals { background-image:url(medals.webp); background-size:400% 400%; }
+.honor-sprite.atelier { background-image:url(atelier.webp); background-size:200% 200%; }
+.honor-sprite.pets { background-image:url(pets.webp); background-size:300% 100%; width:4rem; }
+.honor-sprite.standards {
+  background-image:url(standards.webp); background-size:500% 100%; aspect-ratio:192/460;
+  width:clamp(4.4rem,6.2vw,6.8rem); position:relative;
+}
+.standards .medals { position:absolute; width:73%; left:13.5%; top:29%; }
+#pf-honors { margin:2rem 0 3rem; }
+#pf-honors .honor-identity {
+  margin-top:1.25rem; padding:clamp(1rem,2vw,2rem); border:1px solid #8f6a44;
+  background:linear-gradient(98deg,#0a141cfa 10%,#10202deb 60%,#09111994),url(art/falla.jpg) center/cover;
+}
+#pf-honors .player-id { max-width:32rem; }
+#pf-honors .section { margin-top:2rem; }
+.honor-identity { display:grid; grid-template-columns:min(43%,16rem) minmax(0,1fr); gap:clamp(1rem,2vw,2rem); align-items:center; }
+.honor-banner { position:relative; margin:0; text-align:center; }
+.banner-art {
+  position:relative; aspect-ratio:2/3; width:100%;
+  background:url(banners.webp) var(--banner-x) center/500% 100% no-repeat;
+  filter:drop-shadow(0 6px 8px #04060b70);
+}
+.honor-banner>.banner-art {
+  box-shadow:inset 0 0 0 1px #e7b36b, inset 0 0 18px #06090f99;
+}
+.honor-banner>.banner-art:before {
+  content:''; position:absolute; inset:5px; border:1px solid #ffd69396;
+}
+.honor-banner figcaption { margin-top:.65rem; font-size:.88rem; color:var(--paper); }
+.honor-portrait {
+  position:absolute; width:68%; aspect-ratio:1; left:16%; bottom:12%;
+  filter:drop-shadow(0 6px 6px #07070bd9);
+}
+.honor-portrait img { position:absolute; left:14%; top:18%; width:72%; height:72%; object-fit:cover; }
+.honor-portrait:has(.atelier) img { left:20%; top:20%; width:60%; height:60%; }
+.honor-portrait .frames, .honor-portrait .atelier { position:absolute; inset:0; }
+.honor-portrait .ranks { position:absolute; width:46%; bottom:-11%; right:-5%; }
+:is(#player,#pf-honors) button.view-banner, #full-banner { display:none; }
+@supports selector(:popover-open) {
+  :is(#player,#pf-honors) .honor-banner button.view-banner:enabled {
+    display:block; position:absolute; inset:0; width:100%; border:0; background:transparent;
+    padding:0; cursor:zoom-in;
+  }
+  .honor-banner figcaption:after { content:' ↗'; color:var(--gold); white-space:pre; }
+  .honor-banner:has(.view-banner:is(:hover,:focus-visible)) figcaption { color:var(--gold); }
+  #full-banner:popover-open {
+    display:block; width:min(90vw,56vh,38rem); padding:0; border:0; background:transparent;
+  }
+  #full-banner::backdrop { background:#020509ed; }
+  #full-banner button {
+    display:block; margin:.5rem auto 0; padding:.7rem 1.5rem;
+    border:1px solid #916941; color:var(--paper); background:#141d24;
+  }
+  #full-banner button:hover { color:var(--gold); }
+}
+:is(#player,#pf-honors) .player-id h2 {
+  font:700 clamp(2rem,3.5vw,4rem)/1.04 var(--title); margin:.55rem 0 1rem;
+  text-transform:none; overflow-wrap:anywhere;
+}
+.player-id .tag { font-size:1rem; line-height:1.5; letter-spacing:.13em; }
+.player-id .tag:before { width:1.6rem; }
+.player-xp { display:flex; justify-content:space-between; margin-top:.65rem; gap:.5rem; flex-wrap:wrap; }
+.player-xp b { color:var(--gold); }
+:is(#player,#pf-honors) .player-id p { font-size:.91rem; margin:.5rem 0; }
+.honor-kit { display:flex; gap:.6rem; align-items:center; font-size:.91rem; color:var(--paper); }
+.player-id progress, .player-badges progress {
+  appearance:none; display:block; width:100%; height:.62rem; border:0; background:#384552;
+  color:var(--gold); accent-color:currentColor;
+}
+:is(.player-id,.player-badges) progress::-webkit-progress-bar { background:#384552; }
+:is(.player-id,.player-badges) progress::-webkit-progress-value { background:currentColor; }
+:is(.player-id,.player-badges) progress::-moz-progress-bar { background:currentColor; }
+:is(#player,#pf-honors) .player-badges {
+  display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); padding:0; margin:0; gap:clamp(.55rem,1vw,1.2rem);
+}
+:is(#player,#pf-honors) .player-badges li {
+  display:flex; gap:.6rem; align-items:center; border-top:1px solid currentColor;
+  background:linear-gradient(160deg,#17232f,#0e151c); padding:0 .7rem .65rem;
+}
+.player-badges li div { flex:1; padding:.75rem 0 .35rem; }
+.player-badges [data-tier="0"] { color:#a9b4bf; }
+.player-badges [data-tier="0"] .medals { filter:grayscale(1); opacity:.7; }
+.player-badges [data-tier="1"] { color:#e59462; }
+.player-badges [data-tier="2"] { color:#7ce6d5; }
+.player-badges [data-tier="3"] { color:#ddabff; }
+.player-badges [data-tier="4"] { color:#ffd277; }
+:is(#player,#pf-honors) .player-badges h3 { font-size:1.1rem; color:var(--paper); text-transform:uppercase; }
+.player-badges strong { display:block; font:700 2.1rem/1.2 var(--title); margin:.33rem 0; }
+:is(#player,#pf-honors) .player-badges p { font-size:.9rem; margin:0; }
+.player-badges progress { height:.28rem; color:inherit; margin:.45rem 0 .22rem; }
+:is(#player,#pf-honors) :is(.player-badges,.rank-guide) small {
+  font:400 .83rem/1.3 'DM Sans',sans-serif; color:#c9d5dc; text-transform:none; letter-spacing:0;
+}
+.honor-guide { margin-top:1.5rem; }
+.honor-guide>summary { width:fit-content; padding:.5rem 0; }
+:is(#player,#pf-honors) .rank-guide {
+  display:grid; grid-template-columns:repeat(9,minmax(0,1fr)); gap:1rem; margin:1.25rem 0; padding:0;
+}
+:is(#player,#pf-honors) .rank-guide li { display:block; text-align:center; }
+.rank-guide .ranks { width:min(100%,8rem); margin:auto; }
+.rank-guide b { display:block; font:700 1.25rem/1.3 var(--title); }
+@media(max-width:1280px) {
+  :is(#player,#pf-honors) .player-badges li { flex-direction:column; justify-content:flex-start; gap:0; text-align:center; }
+  .player-badges li div { width:100%; }
+  .player-badges .standards { width:5rem; }
+}
+@media(max-width:1020px) {
+  :is(#player,#pf-honors) .rank-guide { grid-template-columns:repeat(3,minmax(0,1fr)); }
+  .player-id .tag:before { display:none; }
+}
+@media(max-width:760px) {
+  :is(#player,#pf-honors) .player-badges { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  :is(#player,#pf-honors) .player-badges li { flex-direction:row; text-align:left; gap:.7rem; }
+  .player-badges .standards { width:4.2rem; }
+  :is(#player,#pf-honors) .player-badges li:last-child { grid-column:1/-1; }
+}
+@media(max-width:530px) {
+  .honor-identity { grid-template-columns:minmax(0,1fr); text-align:center; }
+  .honor-banner { width:min(100%,13rem); margin:auto; }
+  .player-id .tag, .honor-kit { justify-content:center; }
+  :is(#player,#pf-honors) .player-badges li:not(:last-child) { flex-direction:column; gap:0; text-align:center; }
+  :is(#player,#pf-honors) .player-badges li:last-child { padding-inline:1.5rem; gap:1.5rem; }
+  :is(#player,#pf-honors) .rank-guide { gap:1rem .5rem; }
+  .rank-guide b { font-size:1.05rem; }
+}

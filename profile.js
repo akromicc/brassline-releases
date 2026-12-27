@@ -125,6 +125,28 @@
     };
   }
 
+  async function showHonors(alias) {
+    const panel = get('#pf-honors');
+    // A local save's alias is private, even if it resembles an online username.
+    if (!panel || fileName) return;
+    try {
+      const record = await Honors.load(secureApi(), alias);
+      if (!panel.isConnected) return;
+      if (!record) {
+        panel.textContent = 'Los galardones oficiales requieren una cuenta verificada.';
+        return;
+      }
+      const roster = new Map(heroes.map(hero => [hero.id,hero.name]));
+      panel.innerHTML = `<h3>Progreso oficial</h3>
+        ${Honors.identity(record,roster)}
+        ${Honors.badges(record)}
+        <details class="honor-guide"><summary>Rangos por victorias</summary>${Honors.rankGuide()}</details>
+        ${Honors.stories(record)}`;
+    } catch {
+      panel.textContent = 'No se pudo cargar el progreso oficial. Puedes consultar tu guardado sincronizado.';
+    }
+  }
+
   function dashboard() {
     const matches = save.matches_played;
     const ratio = matches ? (100 * save.wins / matches).toLocaleString('es-VE', {maximumFractionDigits: 1}) + ' %' : '—';
@@ -134,7 +156,7 @@
         <small>${fileName ? 'Copia local' : 'Nube · Solo lectura'}</small>
         <h2>${html(save.alias || 'Conductor')}</h2>
       </div>
-      ${fileName ? '' : `<a class="chip" href="jugador.html?alias=${encodeURIComponent(save.alias)}">Ver mi perfil público ↗</a>`}
+      ${fileName ? '' : `<a class="chip" href="jugador.html?alias=${encodeURIComponent(save.alias)}">Ver perfil público e historial ↗</a>`}
       <button class="pf-alt" id="pf-close">Cerrar perfil</button></div>
       <dl class="pf-stats">
         <div><dt>Partidas</dt><dd>${fmt(matches)}</dd></div>
@@ -142,6 +164,7 @@
         <div><dt>% de victorias</dt><dd>${ratio}</dd></div>
         <div><dt>Engranajes</dt><dd id="pf-gears">${fmt(save.gears)}</dd></div>
       </dl>
+      ${fileName ? '' : '<section id="pf-honors">Cargando progreso oficial…</section>'}
       <div class="pf-layout">
         <div class="pf-sheet">
           <label>Maestría por conductor<select>${ordered.map(h => `
@@ -161,6 +184,7 @@
           <div id="pf-shop"></div>
         </div>
       </div>`;
+    if (!fileName) showHonors(save.alias);
     get('#pf-close').onclick = () => {
       if (!dirty || confirm('Hay cambios sin descargar. ¿Cerrar y descartarlos?')) start();
     };
