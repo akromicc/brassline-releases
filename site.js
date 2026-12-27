@@ -55,12 +55,34 @@ if($('#duo')){
   }).catch(()=>{result.textContent='No se pudieron cargar los atributos.'});
 }
 const picks=$('[data-picks]');
-if(picks && location.hostname==='brassline.asteby.com'){
-  fetch('/brassline/stats',{cache:'no-store'}).then(r=>r.json()).then(data=>{
-    if(!Number.isInteger(data.matches))return;
-    const n=data.picks[picks.dataset.picks]||0;
-    picks.textContent=data.matches?
-      'Selecciones al inicio de partida · '+n+' en '+(data.matches===1?'1 partida registrada':data.matches+' partidas registradas')+' en las salas oficiales.':
-      'Las selecciones de este Conductor aparecerán cuando empiece la primera partida en las nuevas salas.';
-  }).catch(()=>{});
+if(picks && location.hostname!=='akromicc.github.io'){
+  const read=async url=>{
+    const res=await fetch(url,{cache:'no-store',credentials:'omit',signal:AbortSignal.timeout(8000)});
+    if(!res.ok)throw Error();
+    return res.json();
+  };
+  const id=picks.dataset.picks;
+  const update=()=>{
+    if(document.hidden)return;
+    read('/api/conductors').then(({heroes})=>{
+      const row=heroes.find(h=>h.id===id);
+      if(!row)return;
+      document.querySelectorAll('[data-stat]').forEach(cell=>{
+        const value=row.stats?.[cell.dataset.stat];
+        if(Number.isFinite(value))cell.textContent=value;
+      });
+      if(row.role && row.difficulty)$('[data-role-summary]').textContent=row.role+' · Dificultad '+row.difficulty.toLowerCase();
+    }).catch(()=>{});
+    read('/brassline/stats').then(data=>{
+      if(!Number.isSafeInteger(data.matches)||data.matches<0)return;
+      const n=data.picks[id]??0;
+      if(!Number.isSafeInteger(n)||n<0)return;
+      picks.textContent=data.matches?
+        'Selecciones al inicio de partida · '+n+' en '+(data.matches===1?'1 partida registrada':data.matches+' partidas registradas')+' en las salas oficiales.':
+        'Las selecciones de este Conductor aparecerán cuando empiece la primera partida en las nuevas salas.';
+    }).catch(()=>{});
+  };
+  update();
+  document.addEventListener('visibilitychange',update);
+  setInterval(update,60000);
 }
