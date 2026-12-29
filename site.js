@@ -55,12 +55,13 @@ if ($('#search')) {
     let count=0;
     document.querySelectorAll('[data-role]').forEach(card=>{
       card.hidden=((selected && card.dataset.school!==selected) || !plain(card.textContent).includes(plain($('#search').value.trim())) ||
-        ($('#role').value && card.dataset.role!==$('#role').value));
+        ($('#role').value && card.dataset.role!==$('#role').value) ||
+        ($('#wave').value && card.dataset.wave!==$('#wave').value));
       if(!card.hidden) count++;
     });
-    $('output').textContent=count?count+' de 24':'Sin coincidencias';
+    $('output').textContent=count?count+' de '+document.querySelectorAll('[data-role]').length:'Sin coincidencias';
   }
-  $('#search').oninput=$('#role').onchange=filter;
+  $('#search').oninput=$('#role').onchange=$('#wave').onchange=filter;
   filter();
 }
 const live=$('[data-live]');
@@ -89,8 +90,12 @@ if($('#duo')){
   const params=new URLSearchParams(location.search);
   const result=$('#compare-results');
   const stats={hp:'Vida',atk:'Ataque',arm:'Armadura',speed:'Velocidad',range:'Alcance',vapor:'Vapor',atk_cd:'Tiempo entre ataques (s)'};
-  const statsSource=location.hostname==='brassline.asteby.com'?'/api/conductors':'roster.json';
-  fetch(statsSource).then(r=>{if(!r.ok)throw Error();return r.json()}).catch(()=>fetch('roster.json').then(r=>r.json())).then(({heroes})=>{
+  const load=url=>fetch(url).then(r=>{if(!r.ok)throw Error();return r.json()});
+  // La API solo publica parte del plantel: completa sus cifras sobre el catálogo estático.
+  const live=location.hostname==='brassline.asteby.com'?load('/api/conductors?todos=1').catch(()=>({heroes:[]})):Promise.resolve({heroes:[]});
+  Promise.all([load('roster.json'),live]).then(([base,current])=>{
+    const fresh=new Map(current.heroes.map(h=>[h.id,h]));
+    const heroes=base.heroes.map(h=>({...h,...fresh.get(h.id)}));
     for(const hero of heroes)hero.portrait='art/portrait-'+hero.id+'.jpg';
     const roster=new Map(heroes.map(h=>[h.id,h]));
     const left=roster.has(params.get('izq'))?params.get('izq'):'bram';

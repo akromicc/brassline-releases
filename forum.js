@@ -97,7 +97,7 @@
     ).join('');
     const h = roster.get(hero);
     $('#f-selected').innerHTML = h
-      ? `<a href="${hero}.html">${esc(h.name)} · ${esc(h.title)} ↗</a>` : '';
+      ? `<a href="${hero}.html">${esc(h.name)} · ${esc(h.title || h.role)} ↗</a>` : '';
   }
 
   function listing(threads) {
@@ -154,7 +154,7 @@
     feed.textContent = 'Consultando el foro…';
     try {
       if (!roster.size) {
-        const {heroes} = await api('/api/conductors');
+        const {heroes} = await api('/api/conductors?todos=1');
         if (current !== revision) return;
         for (const h of heroes) if (/^[a-z0-9_]+$/.test(h.id)) roster.set(h.id, h);
       }
