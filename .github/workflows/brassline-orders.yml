@@ -1,0 +1,39 @@
+name: Brassline releases
+on:
+  push:
+    branches: [brassline-orders]
+    paths: [request.json]
+permissions:
+  contents: write
+concurrency:
+  group: brassline-release
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.repository == 'akromicc/brassline-releases' && github.ref == 'refs/heads/brassline-orders' && !github.event.deleted && !github.event.forced
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - name: Load installed publisher
+        shell: bash
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          set -euo pipefail
+          git init -q
+          git fetch --quiet --depth=2 --no-tags https://github.com/akromicc/brassline-releases.git refs/heads/brassline-orders
+          test "$(git rev-parse FETCH_HEAD)" = "$GITHUB_SHA"
+          test "$(git show -s --format=%P FETCH_HEAD)" = "$BEFORE"
+          test "$(git diff --no-renames --name-only FETCH_HEAD^ FETCH_HEAD)" = request.json
+          mkdir server scripts
+          git show FETCH_HEAD^:server/release_runner.py > server/release_runner.py
+          git show FETCH_HEAD^:server/release_assets.py > server/release_assets.py
+          git show FETCH_HEAD^:scripts/patch_public.gd > scripts/patch_public.gd
+      - name: Process request and record receipt
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_PROMPT_DISABLED: "1"
+          GIT_TERMINAL_PROMPT: "0"
+        run: |
+          /usr/bin/python3 -Es server/release_runner.py
